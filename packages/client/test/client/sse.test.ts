@@ -137,6 +137,39 @@ describe('SSEClientTransport', () => {
             await expect(transport.start()).rejects.toThrow();
         });
 
+        it('preserves user-configured Accept header and appends text/event-stream', async () => {
+            transport = new SSEClientTransport(resourceBaseUrl, {
+                requestInit: {
+                    headers: { Accept: 'application/json, text/event-stream' }
+                }
+            });
+            await transport.start();
+
+            expect(lastServerRequest.headers.accept).toBe('application/json, text/event-stream');
+        });
+
+        it('preserves single user Accept value and appends text/event-stream', async () => {
+            transport = new SSEClientTransport(resourceBaseUrl, {
+                requestInit: {
+                    headers: { Accept: 'application/json' }
+                }
+            });
+            await transport.start();
+
+            expect(lastServerRequest.headers.accept).toBe('application/json, text/event-stream');
+        });
+
+        it('deduplicates text/event-stream when user already includes it', async () => {
+            transport = new SSEClientTransport(resourceBaseUrl, {
+                requestInit: {
+                    headers: { Accept: 'text/event-stream' }
+                }
+            });
+            await transport.start();
+
+            expect(lastServerRequest.headers.accept).toBe('text/event-stream');
+        });
+
         it('closes EventSource connection on close()', async () => {
             transport = new SSEClientTransport(resourceBaseUrl);
             await transport.start();

@@ -132,7 +132,9 @@ export class SSEClientTransport implements Transport {
                 ...this._eventSourceInit,
                 fetch: async (url, init) => {
                     const headers = await this._commonHeaders();
-                    headers.set('Accept', 'text/event-stream');
+                    const userAccept = headers.get('accept');
+                    const types = [...(userAccept?.split(',').map(s => s.trim().toLowerCase()) ?? []), 'text/event-stream'];
+                    headers.set('accept', [...new Set(types)].join(', '));
                     const response = await fetchImpl(url, {
                         ...init,
                         headers
